@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="de" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KI im Alltag · AI in Daily Life</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Cairo:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#04060f;--bg2:#0a1024;--card:rgba(15,25,60,.55);--tx:#e8efff;--mut:#8ea0cc;--ac:#2b7bff;--ac2:#00e5ff;--bd:rgba(80,130,255,.28);--glow:0 0 24px rgba(43,123,255,.45);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+:root[data-theme="light"]{--bg:#ffffff;--bg2:#f4f6fa;--card:#ffffff;--tx:#111418;--mut:#667085;--ac:#111418;--ac2:#2b5cff;--bd:#e3e7ee;--glow:0 6px 24px rgba(0,0,0,.06);color-scheme:light}
+:root[data-theme="cyber"]{--bg:#05000d;--bg2:#0d0420;--card:rgba(20,6,45,.6);--tx:#f2e9ff;--mut:#a58bd6;--ac:#ff2bd6;--ac2:#00fff0;--bd:rgba(0,255,240,.4);--glow:0 0 28px rgba(255,43,214,.5),0 0 8px rgba(0,255,240,.6);color-scheme:dark}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,Cairo,system-ui,sans-serif;line-height:1.7;overflow-x:hidden;transition:background .4s,color .4s}
+[dir=rtl] body,[dir=rtl] button,[dir=rtl] textarea{font-family:Cairo,Inter,system-ui,sans-serif}
+canvas#bg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.7}
+:root[data-theme="light"] canvas#bg{display:none}
+:root[data-theme="cyber"] body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;background:repeating-linear-gradient(0deg,rgba(0,255,240,.04) 0 1px,transparent 1px 3px)}
+main,header,footer{position:relative;z-index:1}
+header{position:sticky;top:0;z-index:20;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 5vw;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--bd)}
+.logo{font-family:Orbitron,sans-serif;font-weight:800;letter-spacing:1px;color:var(--ac2)}
+nav a{color:var(--mut);text-decoration:none;margin:0 10px;font-size:14px}nav a:hover{color:var(--ac2)}
+.ctl{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;color:var(--tx);background:transparent;border:1px solid var(--bd);border-radius:999px;padding:6px 14px;transition:.25s}
+button:hover,button.on{border-color:var(--ac2);box-shadow:var(--glow);color:var(--ac2)}
+section{padding:80px 5vw;max-width:1100px;margin:auto}
+.hero{min-height:88vh;display:flex;flex-direction:column;justify-content:center}
+.tag{display:inline-block;border:1px solid var(--bd);padding:4px 14px;border-radius:999px;color:var(--ac2);font-size:13px;width:fit-content}
+h1{font-family:Orbitron,Cairo,sans-serif;font-size:clamp(32px,7vw,72px);line-height:1.1;margin:18px 0;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] h1{background:none;color:#111418;-webkit-text-fill-color:#111418}
+:root[data-theme="cyber"] h1{animation:glitch 3.5s infinite}
+@keyframes glitch{0%,92%,100%{text-shadow:none}94%{text-shadow:3px 0 #ff2bd6,-3px 0 #00fff0}96%{text-shadow:-3px 0 #ff2bd6,3px 0 #00fff0}}
+.lead{max-width:680px;color:var(--mut);font-size:18px}
+.cta{margin-top:24px;display:flex;gap:10px;flex-wrap:wrap}
+.cta a{background:var(--ac);color:#fff;padding:12px 26px;border-radius:999px;text-decoration:none;box-shadow:var(--glow)}
+:root[data-theme="light"] .cta a{color:#fff}
+h2{font-family:Orbitron,Cairo,sans-serif;font-size:clamp(22px,4vw,34px);margin:0 0 8px}
+.sub{color:var(--mut);margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:20px;backdrop-filter:blur(10px);cursor:pointer;transition:.3s;text-align:start}
+.card:hover,.card.sel{transform:translateY(-6px);border-color:var(--ac2);box-shadow:var(--glow)}
+.ico{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:34px;background:radial-gradient(circle at 30% 30%,var(--ac2),var(--ac));margin-bottom:12px;box-shadow:var(--glow)}
+:root[data-theme="light"] .ico{background:var(--bg2);box-shadow:none;border:1px solid var(--bd)}
+.card h3{margin:0 0 4px;font-size:18px}.card p{margin:0;color:var(--mut);font-size:14px}
+.lab{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:24px;margin-top:24px;box-shadow:var(--glow)}
+.pipe{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}
+.step{flex:1 1 180px;border:1px solid var(--bd);border-radius:14px;padding:14px;opacity:.35;transition:.5s}
+.step.act{opacity:1;border-color:var(--ac2);box-shadow:var(--glow);transform:scale(1.03)}
+.step b{display:block;color:var(--ac2);font-size:12px;letter-spacing:1px}
+.bar{height:6px;background:var(--bd);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .6s}
+pre{background:#05091a;color:#9fd2ff;border:1px solid var(--bd);border-radius:14px;padding:16px;overflow-x:auto;font-size:13px;direction:ltr;text-align:left;line-height:1.5}
+:root[data-theme="light"] pre{background:#f4f6fa;color:#111418}
+textarea{width:100%;background:var(--bg2);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:12px;font:inherit;margin:10px 0}
+.out{margin-top:12px;font-size:18px;min-height:54px}
+.dev{text-align:center;padding:50px 5vw;border-top:1px solid var(--bd);color:var(--mut)}
+.dev strong{display:block;font-family:Orbitron,Cairo,sans-serif;font-size:22px;color:var(--ac2);margin:6px 0}
+.reveal{opacity:0;transform:translateY(24px);transition:.8s}.reveal.in{opacity:1;transform:none}
+#sp{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));z-index:30}
+[dir=rtl] body{font-size:17px;line-height:2}
+[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h3{font-family:Cairo,sans-serif;line-height:1.5;letter-spacing:0}
+.card h3,.card p,.step,#labD,.out{unicode-bidi:plaintext}
+#bot{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:10px;width:min(92vw,370px)}
+#bub{width:100%;background:var(--bg2);border:1px solid var(--ac2);border-radius:18px;padding:14px 16px;box-shadow:var(--glow);max-height:52vh;overflow:auto;font-size:14px;color:var(--tx)}
+#bub[hidden]{display:none}
+#bde{color:var(--ac2);font-weight:600;line-height:1.6}
+#bub hr{border:0;border-top:1px dashed var(--bd);margin:10px 0}
+#bad{font-family:Cairo,sans-serif;font-size:16px;line-height:2}
+.bt{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px;flex-wrap:wrap}
+.bt a{color:var(--ac2);font-size:13px;text-decoration:none}
+#bx{float:right;padding:0 9px;margin-left:8px}
+#rb{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:32px;cursor:pointer;background:radial-gradient(circle at 30% 30%,var(--ac2),var(--ac));box-shadow:var(--glow);animation:fl 3s ease-in-out infinite}
+#rb.talk{animation:fl 3s ease-in-out infinite,pl .6s 3}
+@keyframes fl{50%{transform:translateY(-8px)}}
+@keyframes pl{50%{box-shadow:0 0 0 14px transparent,var(--glow)}}
+.ar{display:block;font-family:Cairo,sans-serif;color:var(--ac2);opacity:.92;font-size:.9em;font-weight:400;line-height:1.9;margin-top:2px;letter-spacing:0;unicode-bidi:isolate}
+h1 .ar{font-size:.3em;-webkit-text-fill-color:var(--ac2);line-height:1.6;margin-top:8px;opacity:1}
+h2 .ar,h3 .ar{font-size:.62em}
+.lead .ar{font-size:.95em;margin-top:8px}
+nav a{text-align:center;display:inline-block;line-height:1.3}nav a .ar{font-size:.75em;margin:0;text-align:center}
+button .ar,.cta a .ar{font-size:.78em;line-height:1.5;margin:0;text-align:center;color:inherit}
+.cta a{text-align:center}
+#ld{position:fixed;inset:0;z-index:100;background:#02040c;display:grid;place-items:center;text-align:center;color:#e8efff;animation:ldout .7s 2.6s forwards}
+@keyframes ldout{to{opacity:0;visibility:hidden}}
+.rg{width:120px;height:120px;border-radius:50%;border:3px solid transparent;border-top-color:#00e5ff;border-right-color:#2b7bff;animation:spin 1s linear infinite;margin:0 auto 22px;position:relative;box-shadow:0 0 30px rgba(0,229,255,.4)}
+.rg::after{content:'🤖';position:absolute;inset:0;display:grid;place-items:center;font-size:44px;animation:spin 1s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lt{font-family:Orbitron,sans-serif;letter-spacing:1px}
+.lt .ar{color:#00e5ff;letter-spacing:0}
+.lb{width:220px;height:4px;background:#12204a;border-radius:9px;margin:18px auto 0;overflow:hidden}.lb i{display:block;height:100%;background:linear-gradient(90deg,#2b7bff,#00e5ff);animation:ldb 2.5s ease-out forwards}
+@keyframes ldb{from{width:0}to{width:100%}}
+.au{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.au i{position:absolute;width:46vmax;height:46vmax;border-radius:50%;filter:blur(90px);opacity:.28;animation:dr 18s ease-in-out infinite alternate}
+.au i:nth-child(1){background:var(--ac);left:-12vmax;top:-10vmax}
+.au i:nth-child(2){background:var(--ac2);right:-14vmax;top:30vh;animation-delay:-6s}
+:root[data-theme='light'] .au,:root[data-theme='light'] #cg{display:none}
+:root[data-theme='cyber'] .au i{opacity:.42}
+@keyframes dr{to{transform:translate(8vmax,6vmax) scale(1.2)}}
+#cg{position:fixed;width:340px;height:340px;border-radius:50%;pointer-events:none;z-index:2;background:radial-gradient(circle,color-mix(in srgb,var(--ac2) 20%,transparent),transparent 65%);transform:translate(-50%,-50%);left:-999px;top:-999px}
+.card{will-change:transform}
+:root[data-theme='cyber'] h2,:root[data-theme='cyber'] .logo{text-shadow:0 0 14px var(--ac2)}
+:root[data-theme='cyber'] .card:hover{animation:neon 1.1s infinite alternate}
+@keyframes neon{from{box-shadow:0 0 22px #ff2bd6}to{box-shadow:0 0 22px #00fff0}}
+:root[data-theme='cyber'] body::before{content:'';position:fixed;left:0;right:0;height:120px;top:-120px;background:linear-gradient(transparent,rgba(0,255,240,.13),transparent);z-index:5;pointer-events:none;animation:beam 5s linear infinite}
+@keyframes beam{to{top:100%}}
+.uni{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:24px;box-shadow:var(--glow)}
+.box h3{margin:0 0 8px;color:var(--ac2)}.box p{margin:8px 0}
+.box ul{margin:8px 0 0;padding-inline-start:18px;color:var(--mut)}.box li{margin-bottom:6px}
+.dd{background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 22%,transparent),color-mix(in srgb,var(--ac2) 14%,transparent))}
+.fx{position:fixed;z-index:60;pointer-events:none;font-size:24px;animation:fy 1.6s ease-out forwards}
+@keyframes fy{to{transform:translate(var(--dx),var(--dy)) rotate(360deg);opacity:0}}
+.pr{display:block;font-family:Cairo,sans-serif;font-size:.8em;line-height:1.8;color:var(--mut);margin-top:1px;unicode-bidi:isolate;-webkit-text-fill-color:currentColor;font-weight:400;letter-spacing:0;font-style:normal}
+h1 .pr{font-size:.24em;margin-top:6px}
+h2 .pr,h3 .pr{font-size:.55em}
+button .pr{color:inherit;opacity:.8;font-size:.72em;line-height:1.5;text-align:center}
+html.nopr .pr{display:none}
+#tp{padding:6px 11px}
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.app{display:flex;gap:14px;align-items:flex-start;cursor:pointer;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;transition:.3s}
+.app:hover{transform:translateY(-5px);border-color:var(--ac2);box-shadow:var(--glow)}
+.api{flex:none;width:54px;height:54px;border-radius:15px;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.app h3{margin:0 0 2px;font-size:17px}.app p{margin:0;color:var(--mut);font-size:13.5px}
+.mail{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:20px;margin-top:22px;box-shadow:var(--glow)}
+.mrow{display:flex;width:100%;text-align:start;border-radius:12px;margin:6px 0;padding:10px 14px}
+.mrow.on{border-color:var(--ac2);box-shadow:var(--glow)}
+.tg{display:inline-block;background:var(--ac);color:#fff;border-radius:999px;padding:2px 12px;font-size:13px;margin:8px 0 6px}
+.chip{margin:8px 8px 0 0;font-size:13px}
+#sg{min-height:30px;margin-top:8px;font-size:17px;cursor:pointer}.gh{color:var(--mut);opacity:.75}
+.ra{display:block;margin-top:10px;font-style:normal;font-size:12.5px;color:var(--ac2);border-top:1px dashed var(--bd);padding-top:8px;unicode-bidi:plaintext}
+@media(prefers-reduced-motion:reduce){#ld{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="ld"><div><div class="rg"></div><div class="lt">Initialisiere Künstliche Intelligenz …<small class="ar" dir="rtl" lang="ar">جارٍ تشغيل الذكاء الاصطناعي…</small></div><div class="lb"><i></i></div></div></div>
+<div class="au"><i></i><i></i></div><div id="cg"></div>
+<div id="sp"></div>
+<canvas id="bg"></canvas>
+<header>
+  <div class="logo">AI·LIFE</div>
+  <nav><a href="#home" data-i="n1"></a><a href="#examples" data-i="n2"></a><a href="#real" data-i="n6"></a><a href="#lab" data-i="n3"></a><a href="#python" data-i="n4"></a><a href="#uni" data-i="n5"></a></nav>
+  <div class="ctl">
+    <button data-theme="dark" class="on">Dark</button><button data-theme="light">Light</button><button data-theme="cyber">Cyber</button><button id="tp" title="Aussprache / النطق">🗣️</button>
+    
+  </div>
+</header>
+<main>
+<section id="home" class="hero">
+  <span class="tag" data-i="tag"></span>
+  <h1 data-i="h1"></h1>
+  <p class="lead" data-i="intro"></p>
+  <div class="cta"><a href="#examples" data-i="cta1"></a><a href="#python" data-i="cta2" style="background:transparent;border:1px solid var(--ac2);color:var(--ac2)"></a></div>
+</section>
+
+<section id="examples" class="reveal">
+  <h2 data-i="n2"></h2><p class="sub" data-i="exSub"></p>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="real" class="reveal">
+  <h2 data-i="rT"></h2><p class="sub" data-i="rS"></p>
+  <div class="apps" id="apps"></div>
+  <div class="mail" id="gm">
+    <h3 data-i="gT" style="margin:0 0 4px"></h3><p class="sub" data-i="gS" style="margin-bottom:10px"></p>
+    <div id="mrows"></div><div class="out" id="mres"></div>
+    <p style="margin:18px 0 4px">✍️ Smart Compose: Tippe „Sehr“ oder „Vielen“.<small class="ar" dir="rtl" lang="ar">جرّب أن تكتب «Sehr» أو «Vielen» وسيقترح جيميل باقي الجملة.</small></p>
+    <textarea id="sc" rows="1" placeholder="Sehr …"></textarea><div id="sg"></div>
+  </div>
+</section>
+
+<section id="terms" class="reveal">
+  <h2 data-i="chT"></h2><p class="sub" data-i="chS"></p>
+  <div class="ctl"><button data-say="ki">KI · الذكاء الاصطناعي</button><button data-say="ml">Maschinelles Lernen · تعلّم الآلة</button><button data-say="nn">Neuronales Netz · الشبكة العصبية</button><button data-say="da">Daten · البيانات</button></div>
+</section>
+
+<section id="lab" class="reveal">
+  <h2 data-i="n3"></h2><p class="sub" data-i="labSub"></p>
+  <div class="lab">
+    <h3 id="labT" style="margin:0"></h3><p id="labD" style="color:var(--mut);margin:4px 0 0"></p>
+    <div class="pipe" id="pipe"></div>
+    <div class="bar"><i id="prog"></i></div>
+    <p style="margin:16px 0 8px" id="labQ"></p>
+    <div class="ctl" id="opts"></div>
+    <div class="out" id="labOut"></div>
+    <button id="replay" style="margin-top:12px" data-i="replay"></button>
+  </div>
+</section>
+
+<section id="python" class="reveal">
+  <h2 data-i="n4"></h2><p class="sub" data-i="pySub"></p>
+<pre>words = {"gratis": 2, "gewinn": 3, "free": 2, "win": 3,
+         "مجاني": 2, "اربح": 3}
+
+def spam_score(text):
+    score = sum(w for word, w in words.items()
+                if word in text.lower())
+    return min(score * 20, 100)
+
+print(spam_score("Gratis Gewinn jetzt!"))  # 100</pre>
+  <textarea id="pyIn" rows="2">Gratis! Gewinn jetzt klicken, free win</textarea>
+  <button id="run" data-i="run"></button>
+  <div class="out" id="pyOut"></div>
+  <div class="bar"><i id="pyBar"></i></div>
+  <p class="sub" style="margin-top:12px;font-size:13px" data-i="pyNote"></p>
+</section>
+<section id="uni" class="reveal">
+  <h2 data-i="uT"></h2><p class="sub" data-i="uS"></p>
+  <div class="uni">
+    <div class="box" data-say="uni"><h3>🎓 Saxony Egypt University<small class="ar" dir="rtl" lang="ar">جامعة ساكسوني مصر للعلوم التطبيقية والتكنولوجيا</small></h3>
+      <p>Die Saxony Egypt University (SEU) in Kairo ist die erste sächsisch-ägyptische Universität. Sie verbindet deutsche Praxisorientierung mit moderner Technik.<small class="ar" dir="rtl" lang="ar">جامعة ساكسوني مصر في القاهرة هي أول جامعة ساكسونية-مصرية، وتجمع بين التعليم التطبيقي الألماني والتقنيات الحديثة.</small></p>
+      </div>
+    <div class="box"><h3>🧾 Projekt-Steckbrief<small class="ar" dir="rtl" lang="ar">بطاقة المشروع</small></h3>
+      <ul>
+      <li>Studiengang: Künstliche Intelligenz<small class="ar" dir="rtl" lang="ar">التخصص: الذكاء الاصطناعي</small></li>
+      <li>Technik: HTML, CSS, JavaScript, Python-Demo<small class="ar" dir="rtl" lang="ar">التقنيات: HTML وCSS وJavaScript وتجربة بايثون</small></li></ul></div>
+    <div class="box dd" data-say="thx"><h3>💙 Für unsere Dozentin Dr. Rawan<small class="ar" dir="rtl" lang="ar">إلى دكتورتنا د. روان</small></h3>
+      <p>Mit großem Dank für Ihre Unterstützung, Ihre Geduld und Ihre Inspiration. Dieses Projekt ist Ihnen gewidmet.<small class="ar" dir="rtl" lang="ar">مع خالص الشكر على دعمكِ وصبركِ وإلهامكِ. هذا المشروع مُهدى إليكِ.</small></p>
+      <button id="thx" data-say="thx">🎓 Danke sagen<small class="ar" dir="rtl" lang="ar">قولي شكرًا</small></button></div>
+  </div>
+</section>
+</main>
+<footer class="dev">
+  
+  <strong>KI im Alltag · AI in Daily Life</strong>
+  <span>Saxony Egypt University</span>
+</footer>
+<div id="bot">
+  <div id="bub" hidden>
+    <button id="bx" aria-label="Schließen / إغلاق">✕</button>
+    <div id="bde" lang="de"></div><div id="bpr" class="pr" dir="rtl" lang="ar"></div><hr>
+    <div id="bad" lang="ar" dir="rtl"></div>
+    <div class="bt"><button id="spk">🔊 Deutsch hören</button><a href="#lab" id="nxt">Nächstes Beispiel ➜ المثال التالي</a></div>
+  </div>
+  <div id="rb" role="button" aria-label="Robo">🤖</div>
+</div>
+
+<script>
+var T={de:{n1:"Start",n2:"KI im Alltag",n3:"Interaktiv",n4:"Python Demo",tag:"Künstliche Intelligenz · 2026",h1:"Die Zukunft beginnt im Alltag",intro:"Künstliche Intelligenz (KI) sind Computersysteme, die aus Daten lernen, Muster erkennen und Entscheidungen treffen. Sie steckt längst in unserem Handy, im Auto und im Internet, oft ohne dass wir es merken.",cta1:"Beispiele entdecken",cta2:"Python ausprobieren",exSub:"Sechs Beispiele aus dem täglichen Leben. Klicke eines an.",labSub:"Wähle ein Beispiel und sieh, wie die KI Schritt für Schritt arbeitet.",replay:"Nochmal abspielen",pySub:"Ein winziger Spam-Filter: So entscheidet ein Programm, ob eine Nachricht verdächtig ist.",run:"Ausführen",pyNote:"Der Python-Code zeigt die Idee. Die Ausführung hier läuft im Browser mit gleicher Logik.",devBy:"Entwickelt von",devRole:"Student der Künstlichen Intelligenz",spam:"Spam-Wahrscheinlichkeit",pick:"Wähle eine Eingabe:"},
+ar:{n1:"الرئيسية",n2:"الذكاء الاصطناعي في حياتنا",n3:"تجربة تفاعلية",n4:"تجربة بايثون",tag:"الذكاء الاصطناعي · 2026",h1:"المستقبل يبدأ من حياتك اليومية",intro:"الذكاء الاصطناعي هو أنظمة حاسوبية تتعلم من البيانات وتكتشف الأنماط وتتخذ قرارات. هو موجود بالفعل في موبايلك وسيارتك والإنترنت، وغالبا من غير ما تلاحظ.",cta1:"اكتشف الأمثلة",cta2:"جرّب بايثون",exSub:"ستة أمثلة من الحياة اليومية. اضغط على أي واحد.",labSub:"اختار مثال وشوف الذكاء الاصطناعي بيشتغل خطوة بخطوة.",replay:"أعد التشغيل",pySub:"فلتر سبام صغير: إزاي برنامج يقرر إن الرسالة مشبوهة.",run:"تشغيل",pyNote:"كود بايثون يوضح الفكرة، والتنفيذ هنا بيتم داخل المتصفح بنفس المنطق.",devBy:"تطوير",devRole:"طالب ذكاء اصطناعي",spam:"احتمال أن تكون سبام",pick:"اختر مدخلا:"}};
+var EX=[
+{i:"🎙️",de:["Sprachassistent","Siri, Alexa und Co. verstehen deine Stimme."],ar:["المساعد الصوتي","سيري وأليكسا يفهمون صوتك."],sd:["Sprache wird als Schallwelle aufgenommen","Das Modell wandelt Töne in Text und erkennt die Absicht","Der Assistent antwortet oder führt den Befehl aus"],sa:["الصوت يُسجَّل كموجات","النموذج يحوّل الصوت لنص ويفهم المقصود","المساعد يرد أو ينفذ الأمر"],o:[["Wecker stellen","Alarm um 7:00 gesetzt ✔"],["Wetter?","Heute sonnig, 24 °C ☀️"]],oa:[["اضبط المنبه","تم ضبط المنبه 7:00 ✔"],["كيف الطقس؟","مشمس اليوم، 24° ☀️"]]},
+{i:"🎬",de:["Empfehlungen","Netflix und YouTube schlagen dir Passendes vor."],ar:["التوصيات","نتفلكس ويوتيوب يقترحون ما يناسبك."],sd:["Dein Verlauf wird gesammelt","Die KI vergleicht dich mit ähnlichen Nutzern","Du bekommst eine persönliche Liste"],sa:["يُجمع سجل مشاهدتك","الذكاء يقارنك بمستخدمين مشابهين","تحصل على قائمة مخصصة"],o:[["Du magst Sci-Fi","Empfehlung: Interstellar 🚀"],["Du magst Kochen","Empfehlung: Chef's Table 🍳"]],oa:[["تحب الخيال العلمي","الاقتراح: Interstellar 🚀"],["تحب الطبخ","الاقتراح: Chef's Table 🍳"]]},
+{i:"🗺️",de:["Navigation","Google Maps sagt den Verkehr voraus."],ar:["الملاحة","خرائط جوجل تتوقع الزحام."],sd:["Live-Daten von Millionen Handys","Das Modell sagt Staus voraus","Die schnellste Route wird gewählt"],sa:["بيانات حية من ملايين الهواتف","النموذج يتوقع الزحام","يُختار أسرع طريق"],o:[["Rushhour","Route B spart 12 Minuten 🚗"],["Nachts","Route A ist frei 🌙"]],oa:[["وقت الذروة","الطريق ب يوفر 12 دقيقة 🚗"],["ليلا","الطريق أ فاضي 🌙"]]},
+{i:"📧",de:["Spam-Filter","E-Mails werden automatisch sortiert."],ar:["فلتر السبام","الرسائل تُصنَّف تلقائيا."],sd:["Die Mail wird in Wörter zerlegt","Verdächtige Muster werden gezählt","Spam landet im Spam-Ordner"],sa:["الرسالة تُقسَّم لكلمات","تُحسب الأنماط المشبوهة","السبام يذهب لمجلد السبام"],o:[["Du hast gewonnen!!!","Spam 🚫"],["Meeting morgen 10 Uhr","Posteingang ✔"]],oa:[["لقد ربحت جائزة!!!","سبام 🚫"],["اجتماع غدا 10","الوارد ✔"]]},
+{i:"🔓",de:["Gesichtserkennung","Das Handy entsperrt sich mit deinem Gesicht."],ar:["التعرف على الوجه","الموبايل يفتح بوجهك."],sd:["Kamera erfasst Gesichtspunkte","Daraus entsteht ein Zahlenprofil","Vergleich mit dem gespeicherten Profil"],sa:["الكاميرا تلتقط نقاط الوجه","تتحول لبصمة أرقام","مقارنة مع البصمة المحفوظة"],o:[["Du","Entsperrt ✔"],["Fremder","Zugriff verweigert ✖"]],oa:[["أنت","تم الفتح ✔"],["شخص غريب","تم الرفض ✖"]]},
+{i:"🌐",de:["Übersetzer","Texte werden in Sekunden übersetzt."],ar:["المترجم","نصوص تُترجم في ثوانٍ."],sd:["Der Satz wird in Tokens geteilt","Ein neuronales Netz erfasst den Sinn","Der Satz wird in der Zielsprache gebildet"],sa:["الجملة تُقسَّم لرموز","شبكة عصبية تفهم المعنى","تُبنى الجملة بلغة الهدف"],o:[["Guten Morgen","Good morning / صباح الخير"],["Danke","Thank you / شكرا"]],oa:[["صباح الخير","Guten Morgen"],["شكرا","Danke"]]}];
+Object.assign(T.de,{chT:"Wichtige Begriffe",chS:"Tippe auf einen Begriff, Robo erklärt ihn dir auf Deutsch und Arabisch."});
+Object.assign(T.ar,{n2:"الذكاء الاصطناعي في حياتنا اليومية",n4:"تجربة برمجية بلغة بايثون",h1:"المستقبل يبدأ من حياتنا اليومية",intro:"الذكاء الاصطناعي هو أنظمة حاسوبية تتعلّم من البيانات، وتكتشف الأنماط، وتتخذ القرارات. وهو موجود اليوم في هاتفك وسيارتك والإنترنت، وغالبًا دون أن تشعر به.",exSub:"ستة أمثلة من الحياة اليومية. اضغط على أي مثال ليشرحه لك الروبوت.",labSub:"اختر مثالًا وشاهد كيف يعمل الذكاء الاصطناعي خطوة بخطوة، واضغط على أي خطوة لتسمع شرحها.",pySub:"مرشّح رسائل مزعجة صغير يوضّح كيف يقرّر البرنامج أن الرسالة مشبوهة.",pyNote:"الكود مكتوب بلغة بايثون ليوضّح الفكرة، ويُنفَّذ هنا داخل المتصفح بالمنطق نفسه.",devRole:"طالب ذكاء اصطناعي",spam:"احتمال أن تكون رسالة مزعجة",pick:"اختر مدخلًا:",chT:"مصطلحات مهمة",chS:"اضغط على أي مصطلح ليشرحه لك الروبوت بالألمانية والعربية."});
+var XX=[{a:["المساعد الصوتي","سيري وأليكسا يفهمان صوتك."],s:["يُسجَّل صوتك على شكل موجات صوتية","يحوّل النموذج الصوت إلى نص ويفهم المقصود منه","يردّ المساعد أو ينفّذ الأمر"],o:[["اضبط المنبّه","تم ضبط المنبّه على الساعة 7:00 ✔"],["كيف الطقس؟","اليوم مشمس، 24 درجة ☀️"]],d:"Dein Sprachassistent wandelt Sprache mit einem neuronalen Netz in Text um, versteht, was du willst, und antwortet. Je mehr er hört, desto besser wird er.",r:"المساعد الصوتي يحوّل كلامك إلى نص باستخدام شبكة عصبية، ثم يفهم ما تريده ويرد عليك. وكلما سمع أكثر، تحسّن أداؤه."},
+{a:["التوصيات","نتفليكس ويوتيوب يقترحان ما يناسبك."],s:["يُجمع سجلّ مشاهداتك","يقارنك الذكاء الاصطناعي بمستخدمين يشبهونك","تحصل على قائمة اقتراحات خاصة بك"],o:[["تحب الخيال العلمي","الاقتراح: Interstellar 🚀"],["تحب الطبخ","الاقتراح: Chef's Table 🍳"]],d:"Empfehlungssysteme vergleichen dein Verhalten mit dem vieler anderer Menschen und sagen voraus, was dir gefallen könnte.",r:"أنظمة التوصية تقارن سلوكك بسلوك كثير من الناس، وتتوقع ما قد يعجبك."},
+{a:["الملاحة","خرائط جوجل تتوقع الزحام المروري."],s:["تصل بيانات حيّة من ملايين الهواتف","يتوقع النموذج أماكن الزحام","يُختار أسرع طريق لك"],o:[["وقت الذروة","الطريق (ب) يوفّر 12 دقيقة 🚗"],["في الليل","الطريق (أ) خالٍ 🌙"]],d:"Navigations-Apps sammeln anonyme Standortdaten und berechnen damit, wo bald ein Stau entsteht.",r:"تطبيقات الملاحة تجمع بيانات مواقع مجهولة الهوية، وتحسب بها أين سيحدث الزحام قريبًا."},
+{a:["مرشّح الرسائل المزعجة","تُصنَّف الرسائل تلقائيًا."],s:["تُقسَّم الرسالة إلى كلمات","تُحسب الأنماط المشبوهة","تذهب الرسالة المزعجة إلى مجلد السبام"],o:[["لقد ربحت جائزة!!!","رسالة مزعجة 🚫"],["اجتماع غدًا الساعة 10","البريد الوارد ✔"]],d:"Ein Spam-Filter lernt aus Millionen Mails, welche Wörter und Muster typisch für unerwünschte Nachrichten sind.",r:"مرشّح الرسائل المزعجة يتعلّم من ملايين الرسائل أي الكلمات والأنماط تدل على رسالة غير مرغوب فيها."},
+{a:["التعرّف على الوجه","يُفتح هاتفك ببصمة وجهك."],s:["تلتقط الكاميرا نقاط الوجه","تتحوّل إلى بصمة رقمية","تُقارَن بالبصمة المحفوظة"],o:[["أنت","تم فتح القفل ✔"],["شخص غريب","تم رفض الدخول ✖"]],d:"Die Kamera misst Punkte in deinem Gesicht und macht daraus einen Zahlencode. Nur wenn der Code passt, wird entsperrt.",r:"الكاميرا تقيس نقاطًا في وجهك وتحوّلها إلى رمز رقمي، ولا يُفتح الهاتف إلا إذا تطابق الرمز."},
+{a:["المترجم","تُترجَم النصوص في ثوانٍ."],s:["تُقسَّم الجملة إلى أجزاء صغيرة","تفهم الشبكة العصبية المعنى","تُبنى الجملة باللغة الهدف"],o:[["صباح الخير","Guten Morgen"],["شكرًا","Danke"]],d:"Moderne Übersetzer verstehen den Zusammenhang des ganzen Satzes, nicht nur einzelne Wörter.",r:"المترجمات الحديثة تفهم سياق الجملة كاملة، وليس كل كلمة وحدها."}];
+EX.forEach(function(x,k){var y=XX[k];x.ar=y.a;x.sa=y.s;x.oa=y.o;x.ed=y.d;x.ea=y.r});
+Object.assign(T.de,{n5:'Universität',uT:'Saxony Egypt University',uS:'Ein Projekt aus dem Studium, mit Dank gewidmet unserer Dozentin.'});
+Object.assign(T.ar,{n5:'الجامعة',uT:'جامعة ساكسوني مصر',uS:'مشروع من قلب الدراسة، مُهدى بالشكر إلى دكتورتنا.'});
+function ex(i,de,ar,sd,sa,o,oa,ed,ea){EX.push({i:i,de:de,ar:ar,sd:sd,sa:sa,o:o,oa:oa,ed:ed,ea:ea})}
+ex('🚗',['Selbstfahrende Autos','Das Auto fährt fast allein.'],['السيارات ذاتية القيادة','السيارة تقود نفسها تقريبًا.'],['Kameras und Sensoren scannen die Straße','Die KI erkennt Autos, Menschen und Schilder','Das Auto lenkt, bremst oder beschleunigt'],['الكاميرات والحساسات تمسح الطريق','الذكاء الاصطناعي يميّز السيارات والمشاة واللافتات','السيارة توجّه المقود وتفرمل أو تسرّع'],[['Fußgänger läuft los','Auto bremst sofort 🛑'],['Ampel wird grün','Auto fährt los 🟢']],[['مشاة يعبر الطريق','السيارة تفرمل فورًا 🛑'],['الإشارة تتحول للأخضر','السيارة تنطلق 🟢']],'Selbstfahrende Autos nutzen Kameras, Radar und KI, um ihre Umgebung zu verstehen und in Bruchteilen von Sekunden zu entscheiden.','السيارات ذاتية القيادة تستخدم الكاميرات والرادار والذكاء الاصطناعي لفهم ما حولها واتخاذ القرار في أجزاء من الثانية.');
+ex('🩺',['Medizin und Diagnose','KI hilft Ärzten, Krankheiten früh zu erkennen.'],['الطب والتشخيص','الذكاء الاصطناعي يساعد الأطباء على اكتشاف الأمراض مبكرًا.'],['Ein Röntgenbild wird hochgeladen','Die KI vergleicht es mit Tausenden bekannten Fällen','Sie markiert verdächtige Stellen für den Arzt'],['تُرفع صورة الأشعة','يقارنها الذكاء الاصطناعي بآلاف الحالات المعروفة','يحدد المناطق المشبوهة للطبيب'],[['Lungenbild','Auffälliger Fleck markiert, Arzt prüft 🔍'],['Gesundes Bild','Kein Befund ✔']],[['أشعة للصدر','تم تحديد بقعة مشبوهة والطبيب يراجعها 🔍'],['صورة سليمة','لا توجد ملاحظات ✔']],'KI unterstützt Ärzte, sie ersetzt sie nicht: Sie findet Muster in Bildern, die Menschen leicht übersehen, und der Arzt entscheidet.','الذكاء الاصطناعي يدعم الأطباء ولا يحلّ محلهم: يكتشف أنماطًا في الصور قد تفوت على البشر، والقرار النهائي للطبيب.');
+ex('🌾',['Smarte Landwirtschaft','Felder werden mit Daten bewirtschaftet.'],['الزراعة الذكية','الحقول تُدار بالبيانات.'],['Drohnen und Sensoren messen Boden und Pflanzen','Die KI erkennt Trockenheit und Schädlinge','Wasser und Dünger werden genau dosiert'],['الطائرات المسيّرة والحساسات تقيس التربة والنباتات','يكتشف الذكاء الاصطناعي الجفاف والآفات','يُضبط الماء والسماد بدقة'],[['Boden ist trocken','Bewässerung startet 💧'],['Schädlinge entdeckt','Gezielte Behandlung nur dort 🐛']],[['التربة جافة','يبدأ الري 💧'],['اكتشاف آفات','علاج موضعي في المكان المصاب فقط 🐛']],'Smarte Landwirtschaft spart Wasser und erhöht die Ernte: ein wichtiges Thema auch für Ägypten.','الزراعة الذكية توفّر المياه وتزيد المحصول، وهو موضوع مهم لمصر أيضًا.');
+ex('🎮',['Spiele','Computergegner lernen von dir.'],['الألعاب','الخصوم في اللعبة يتعلّمون منك.'],['Das Spiel beobachtet deine Züge','Die KI lernt deinen Stil','Der Gegner passt seine Taktik an'],['اللعبة تراقب حركاتك','يتعلّم الذكاء الاصطناعي أسلوبك','يعدّل الخصم خطته'],[['Du greifst immer links an','Gegner verteidigt links 🛡️'],['Du spielst defensiv','Gegner greift mutiger an ⚔️']],[['تهاجم دائمًا من اليسار','الخصم يدافع عن اليسار 🛡️'],['تلعب بشكل دفاعي','الخصم يهاجم بجرأة ⚔️']],'In vielen Spielen steuert KI die Gegner. Moderne Systeme lernen sogar durch Training gegen sich selbst.','في كثير من الألعاب يتحكم الذكاء الاصطناعي في الخصوم، والأنظمة الحديثة تتعلّم حتى من اللعب ضد نفسها.');
+ex('📸',['Handy-Fotografie','Die Kamera macht aus Fotos bessere Bilder.'],['التصوير بالموبايل','الكاميرا تحسّن الصور تلقائيًا.'],['Mehrere Bilder werden blitzschnell aufgenommen','Die KI erkennt Gesicht, Himmel und Licht','Sie verbessert Schärfe, Farben und Helligkeit'],['تُلتقط عدة صور في لحظة','يميّز الذكاء الاصطناعي الوجه والسماء والإضاءة','يحسّن الحدة والألوان والسطوع'],[['Foto bei Nacht','Nachtmodus: heller, weniger Rauschen 🌙'],['Porträt','Hintergrund wird weich unscharf 🎭']],[['صورة ليلية','وضع الليل: إضاءة أفضل وتشويش أقل 🌙'],['بورتريه','تمويه ناعم للخلفية 🎭']],'Computational Photography: Die KI kombiniert viele Aufnahmen und erkennt, was im Bild wichtig ist.','التصوير الحاسوبي: يدمج الذكاء الاصطناعي عدة لقطات ويعرف ما المهم في الصورة.');
+EX[2].de=['Navigation','Navigation bedeutet: Eine App zeigt dir den besten Weg von A nach B.'];
+EX[2].ar=['الملاحة','الملاحة تعني: تطبيق يدلّك على أفضل طريق من مكان إلى آخر.'];
+EX[2].ed='Navigation heißt: Du gibst ein Ziel ein, und die App führt dich dorthin. Die KI sammelt anonyme Live-Daten von vielen Handys, erkennt, wo es voll ist, sagt Staus voraus und berechnet die schnellste Route. So weiß sie auch, wann du ankommst.';
+EX[2].ea='الملاحة تعني أن تكتب وجهتك فيقودك التطبيق إليها. الذكاء الاصطناعي يجمع بيانات حيّة مجهولة من هواتف كثيرة، ويعرف أين الزحام ويتوقعه، ثم يحسب أسرع طريق، ولذلك يعرف أيضًا متى ستصل.';
+var SAY={hi:["Hallo! Ich bin Robo. Tippe auf ein Beispiel, einen Schritt oder einen Begriff, und ich erkläre es dir.","مرحبًا! أنا روبو. اضغط على أي مثال أو خطوة أو مصطلح وسأشرحه لك."],ki:["KI steht für Künstliche Intelligenz: Computer, die Aufgaben lösen, für die man sonst menschliches Denken braucht.","الذكاء الاصطناعي: حواسيب تحلّ مهامّ تحتاج عادةً إلى تفكير بشري."],ml:["Maschinelles Lernen heißt: Der Computer bekommt viele Beispiele und findet die Regeln selbst, statt dass jemand sie programmiert.","تعلّم الآلة: يحصل الحاسوب على أمثلة كثيرة ويستنتج القواعد بنفسه بدل أن يبرمجها أحد."],nn:["Ein neuronales Netz besteht aus vielen kleinen Rechenknoten, ähnlich wie Nervenzellen im Gehirn. Zusammen erkennen sie Muster.","الشبكة العصبية تتكوّن من عقد حسابية صغيرة تشبه الخلايا العصبية في الدماغ، وتكتشف الأنماط معًا."],da:["Daten sind der Treibstoff der KI. Je mehr gute Daten, desto besser lernt das System.","البيانات هي وقود الذكاء الاصطناعي: كلما زادت البيانات الجيدة تعلّم النظام بشكل أفضل."],py:["Der Filter zählt verdächtige Wörter und gibt eine Spam-Wahrscheinlichkeit zwischen 0 und 100 Prozent aus.","المرشّح يعدّ الكلمات المشبوهة ويعطي نسبة احتمال أن تكون الرسالة مزعجة، من 0 إلى 100 بالمئة."]};
+var RA=['Siri · Alexa · Google Assistant','Netflix · YouTube · Spotify','Google Maps · Waze','Gmail · Outlook','Face ID auf dem iPhone','Google Übersetzer · DeepL','Tesla Autopilot · Waymo','KI-Auswertung von Röntgenbildern in Kliniken','Drohnen und Sensoren auf Feldern','Schach-Engines wie Stockfish','Nachtmodus bei Google Pixel und iPhone'];
+var L="de",cur=0,timers=[];
+var $=function(s){return document.querySelector(s)};
+function apply(){
+ document.documentElement.lang=L;document.documentElement.dir=L=="ar"?"rtl":"ltr";
+ document.querySelectorAll("[data-i]").forEach(function(e){var k=e.dataset.i;e.innerHTML='<span>'+T.de[k]+'</span><small class="ar" dir="rtl" lang="ar">'+T.ar[k]+'</small>'});
+ 
+ $("#grid").innerHTML=EX.map(function(x,k){var t=x[L];return '<div class="card'+(k==cur?' sel':'')+'" data-k="'+k+'"><div class="ico">'+x.i+'</div><h3>'+x.de[0]+'<small class="ar" dir="rtl" lang="ar">'+x.ar[0]+'</small></h3><p>'+x.de[1]+'<small class="ar" dir="rtl" lang="ar">'+x.ar[1]+'</small></p><em class="ra">📱 '+RA[k]+'</em></div>'}).join("");
+ document.querySelectorAll(".card").forEach(function(c){c.onclick=function(){cur=+c.dataset.k;apply();play();$("#lab").scrollIntoView({behavior:"smooth"})}});
+ play();
+}
+function play(){
+ timers.forEach(clearTimeout);timers=[];
+ var x=EX[cur],s=x.sd;
+ $("#labT").innerHTML=x.i+' '+x.de[0]+'<small class="ar" dir="rtl" lang="ar">'+x.ar[0]+'</small>';$("#labD").innerHTML=x.de[1]+'<small class="ar" dir="rtl" lang="ar">'+x.ar[1]+'</small><span style="display:block;margin-top:10px;color:var(--tx)">'+x.ed+'</span><small class="ar" dir="rtl" lang="ar">'+x.ea+'</small>';
+ $("#pipe").innerHTML=s.map(function(t,k){return '<div class="step"><b>STEP 0'+(k+1)+'</b>'+t+'<small class="ar" dir="rtl" lang="ar">'+x.sa[k]+'</small></div>'}).join("");
+ $("#labQ").innerHTML=T.de.pick+'<small class="ar" dir="rtl" lang="ar">'+T.ar.pick+'</small>';
+ var o=x.o,oa=x.oa;
+ $("#opts").innerHTML=o.map(function(p,k){return '<button data-o="'+k+'">'+p[0]+'<small class="ar" dir="rtl" lang="ar">'+oa[k][0]+'</small></button>'}).join("");
+ $("#labOut").textContent="";$("#prog").style.width="0";
+ document.querySelectorAll("#opts button").forEach(function(b){b.onclick=function(){run(o[+b.dataset.o][1],oa[+b.dataset.o][1])}});
+}
+function run(res,ar){
+ timers.forEach(clearTimeout);timers=[];
+ var st=document.querySelectorAll(".step");$("#labOut").textContent="";
+ st.forEach(function(e){e.classList.remove("act")});$("#prog").style.width="0";
+ st.forEach(function(e,k){timers.push(setTimeout(function(){e.classList.add("act");$("#prog").style.width=((k+1)/st.length*100)+"%"},k*900))});
+ timers.push(setTimeout(function(){$("#labOut").innerHTML="➜ <b style='color:var(--ac2)'>"+res+"</b><small class=\"ar\" dir=\"rtl\" lang=\"ar\">"+ar+"</small>"},st.length*900));
+}
+$("#replay").onclick=function(){var b=document.querySelector("#opts button");if(b)b.click()};
+document.querySelectorAll("[data-theme]").forEach(function(b){b.onclick=function(){
+ document.documentElement.dataset.theme=b.dataset.theme;
+ document.querySelectorAll("[data-theme]").forEach(function(x){x.classList.toggle("on",x==b)});}});
+
+var W={gratis:2,gewinn:3,free:2,win:3,"مجاني":2,"اربح":3,"ربح":3};
+$("#run").onclick=function(){
+ var t=$("#pyIn").value.toLowerCase(),s=0;
+ for(var w in W){if(t.indexOf(w)>-1)s+=W[w]}
+ var p=Math.min(s*20,100);
+ $("#pyOut").innerHTML=">>> spam_score(...)  <b style='color:var(--ac2)'>"+p+"%</b> · "+T.de.spam+'<small class="ar" dir="rtl" lang="ar">'+T.ar.spam+'</small>';
+ $("#pyBar").style.width=p+"%";
+};
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add("in")})},{threshold:.1});
+document.querySelectorAll(".reveal").forEach(function(e){io.observe(e)});
+/* particles */
+var cv=$("#bg"),cx=cv.getContext("2d"),P=[];
+function rs(){cv.width=innerWidth;cv.height=innerHeight}rs();addEventListener("resize",rs);
+for(var i=0;i<55;i++)P.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:(Math.random()-.5)*.5,vy:(Math.random()-.5)*.5});
+function draw(){
+ cx.clearRect(0,0,cv.width,cv.height);
+ var c=getComputedStyle(document.documentElement).getPropertyValue("--ac2").trim()||"#00e5ff";
+ cx.fillStyle=c;cx.strokeStyle=c;
+ P.forEach(function(p,i){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>cv.width)p.vx*=-1;if(p.y<0||p.y>cv.height)p.vy*=-1;
+  cx.globalAlpha=.8;cx.fillRect(p.x,p.y,2,2);
+  for(var j=i+1;j<P.length;j++){var q=P[j],d=Math.hypot(p.x-q.x,p.y-q.y);if(d<120){cx.globalAlpha=(1-d/120)*.25;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(q.x,q.y);cx.stroke()}}});
+ requestAnimationFrame(draw)}
+draw();apply();
+var cs="";
+function say(de,ar){$("#bde").textContent=de;$("#bpr").textContent='🗣️ '+tr(de);$("#bad").textContent=ar;$("#bub").hidden=false;cs=de;var r=$("#rb");r.classList.add("talk");setTimeout(function(){r.classList.remove("talk")},2000)}
+$("#spk").onclick=function(){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(cs);u.lang="de-DE";u.rate=.92;speechSynthesis.speak(u)}catch(e){}};
+$("#bx").onclick=function(){$("#bub").hidden=true;try{speechSynthesis.cancel()}catch(e){}};
+$("#rb").onclick=function(){$("#bub").hidden=!$("#bub").hidden};
+$("#nxt").onclick=function(e){e.preventDefault();cur=(cur+1)%EX.length;apply();var x=EX[cur];say(x.de[0]+": "+x.ed,x.ar[0]+": "+x.ea);$("#lab").scrollIntoView({behavior:"smooth"})};
+document.addEventListener("click",function(e){var t=e.target,c=t.closest(".card"),s=t.closest(".step"),d=t.closest("[data-say]");
+ if(c){var x=EX[+c.dataset.k];say(x.de[0]+": "+x.ed,x.ar[0]+": "+x.ea)}
+ else if(s){var n=Array.prototype.indexOf.call(s.parentNode.children,s),y=EX[cur];say("Schritt "+(n+1)+": "+y.sd[n],"الخطوة "+(n+1)+": "+y.sa[n])}
+ else if(d){var z=SAY[d.dataset.say];say(z[0],z[1])}
+ else if(t.id=="run")say(SAY.py[0],SAY.py[1]);
+},true);
+addEventListener("scroll",function(){var h=document.documentElement;$("#sp").style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+"%"});
+Object.assign(SAY,{thx:['Vielen herzlichen Dank, liebe Frau Dr. Rawan! Ihre Unterstützung hat dieses Projekt möglich gemacht.','شكرًا جزيلًا يا دكتورة روان! دعمكِ هو ما جعل هذا المشروع ممكنًا.'],uni:['Dieses Projekt wurde an der Saxony Egypt University im Studiengang Künstliche Intelligenz entwickelt.','تم تطوير هذا المشروع في جامعة ساكسوني مصر ضمن دراسة الذكاء الاصطناعي.']});
+$('#thx').onclick=function(e){var r=e.currentTarget.getBoundingClientRect(),em=['🎓','💙','✨','🌟','📘'];for(var i=0;i<28;i++){var s=document.createElement('span');s.className='fx';s.textContent=em[i%5];s.style.left=(r.left+r.width/2)+'px';s.style.top=(r.top+r.height/2)+'px';s.style.setProperty('--dx',(Math.random()*400-200)+'px');s.style.setProperty('--dy',(Math.random()*-300-30)+'px');document.body.appendChild(s);setTimeout((function(n){return function(){n.remove()}})(s),1700)}};
+addEventListener('mousemove',function(e){var g=$('#cg');g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';var c=e.target.closest&&e.target.closest('.card');document.querySelectorAll('.card').forEach(function(k){if(k!=c)k.style.transform=''});if(c){var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform='perspective(700px) rotateY('+x*14+'deg) rotateX('+(-y*14)+'deg) translateY(-6px)'}});
+var DICT={ki:'كا إي',saxony:'ساكسوني',egypt:'إيجيبت',university:'يونيفيرسيتي',html:'إتش تي إم إل',css:'سي إس إس',javascript:'جافا سكريبت',python:'بايثون',google:'جوجل',maps:'مابس',netflix:'نتفليكس',youtube:'يوتيوب',siri:'سيري',alexa:'أليكسا',interstellar:'إنترستيلار',chef:'شيف',table:'تيبل',good:'غود',morning:'مورنينغ',thank:'ثانك',you:'يو',omar:'عمر',khaled:'خالد',soliman:'سليمان',computational:'كومبيوتيشنال',photography:'فوتوغرافي',spam:'سبام',app:'آب',handy:'هاندي',computer:'كومبيوتر',radar:'رادار',live:'لايف',dr:'دكتور',der:'دير',die:'دي',das:'داس',und:'أونت',ist:'إيست',ein:'آين',ich:'إيش',dir:'دير',du:'دو',sie:'زي',wie:'في',was:'فاس',wir:'فير',von:'فون',mit:'ميت',auf:'آوف',auch:'آوخ',nicht:'نيشت',ja:'يا',nein:'ناين'};
+var M={a:'ا',ä:'ي',e:'ي',i:'ي',o:'و',ö:'و',u:'و',ü:'ي',y:'ي',b:'ب',d:'د',f:'ف',g:'ج',h:'ه',j:'ي',k:'ك',l:'ل',m:'م',n:'ن',p:'ب',r:'ر',s:'س',t:'ت',v:'ف',w:'ڤ',x:'كس'};
+function trw(w){var l=w.toLowerCase();if(DICT[l])return DICT[l];
+ l=l.replace(/ß/g,'ss').replace(/([bdfgklmnprtz])\1/g,'$1').replace(/aa/g,'a').replace(/ee/g,'e').replace(/oo/g,'o')
+ .replace(/ss/g,'س').replace(/tsch/g,'تش').replace(/sch/g,'ش').replace(/([aou])ch/g,'$1خ').replace(/ch/g,'ش')
+ .replace(/^sp/,'شب').replace(/^st/,'شت').replace(/tion/g,'تسيون').replace(/ig$/,'يش').replace(/qu/g,'كڤ').replace(/ck/g,'ك').replace(/ph/g,'ف').replace(/pf/g,'بف').replace(/tz/g,'تس').replace(/th/g,'ت').replace(/dt/g,'ت').replace(/d$/,'ت').replace(/ng/g,'نغ')
+ .replace(/s(?=[aeiouäöüy])/g,'ز').replace(/z/g,'تس').replace(/c(?=[eiäö])/g,'تس').replace(/c/g,'ك')
+ .replace(/([aeiouäöüy])h/g,'$1').replace(/eu|äu/g,'وي').replace(/ei|ai|ey|ay/g,'اي').replace(/au/g,'او').replace(/ie/g,'ي')
+ .replace(/er$/,'ا').replace(/en$/,'ن').replace(/e$/,'ه');
+ return l.replace(/[a-zäöü]/g,function(c){return M[c]||c})}
+function tr(t){return t.replace(/[A-Za-zÄÖÜäöüß]+/g,trw).replace(/[^\u0600-\u06FF0-9\s.,:;!?'\-\/]/g,'').replace(/\s+/g,' ').trim()}
+function addPr(){document.querySelectorAll('small.ar').forEach(function(s){var p=s.previousSibling;if(!p||(p.nodeType==1&&p.classList.contains('pr'))||s.closest('header,.cta,#replay,#run,.lt'))return;var t=p.textContent||'';if(!/[A-Za-zÄÖÜäöüß]{2}/.test(t))return;var n=document.createElement('small');n.className='pr';n.setAttribute('dir','rtl');n.setAttribute('lang','ar');n.textContent='🗣️ '+tr(t);s.parentNode.insertBefore(n,s)})}
+var po;new MutationObserver(function(){clearTimeout(po);po=setTimeout(addPr,30)}).observe(document.body,{childList:true,subtree:true});addPr();
+$('#tp').onclick=function(){document.documentElement.classList.toggle('nopr')};
+Object.assign(DICT,{gmail:'جيميل',spotify:'سبوتيفاي',assistant:'أسيستانت',smart:'سمارت',reply:'ريبلاي',compose:'كومبوز',id:'آي دي',face:'فيس',pixel:'بيكسل',iphone:'آيفون',tesla:'تسلا',autopilot:'أوتوبايلت',waymo:'ويمو',deepl:'ديب إل',waze:'ويز',outlook:'أوتلوك',phishing:'فيشينغ',stockfish:'ستوك فيش',alexa:'أليكسا'});
+Object.assign(T.de,{n6:'Echte Apps',rT:'Echte Apps aus deinem Alltag',rS:'Diese KI benutzt du wahrscheinlich jeden Tag. Tippe auf eine App.',gT:'Gmail ausprobieren',gS:'Tippe auf eine Mail und sieh, wie Gmail entscheidet.'});
+Object.assign(T.ar,{n6:'تطبيقات حقيقية',rT:'تطبيقات حقيقية من حياتك اليومية',rS:'غالبًا تستخدم هذا الذكاء الاصطناعي كل يوم. اضغط على أي تطبيق.',gT:'جرّب جيميل',gS:'اضغط على رسالة وشاهد كيف يقرر جيميل.'});
+var IC={mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',play:'<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',photo:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M4 19l6-6 4 4 3-3 4 4"/>',note:'<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="16" r="2"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',shield:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'};
+var AP=[['mail',8,'Gmail','Filtert Spam, schlägt kurze Antworten vor und ergänzt Sätze beim Schreiben.','يحجب الرسائل المزعجة، ويقترح ردودًا قصيرة، ويكمل جملك أثناء الكتابة.','Gmail nutzt KI gegen Spam und Phishing, sortiert Mails in Kategorien und bietet Smart Reply (kurze Antworten) sowie Smart Compose (Sätze ergänzen). Probiere es direkt unten aus.','جيميل يستخدم الذكاء الاصطناعي لحجب الرسائل المزعجة والاحتيالية، ويصنّف البريد في فئات، ويقدّم ردودًا ذكية وإكمالًا للجمل. جرّبه بنفسك في الأسفل.'],
+['pin',145,'Google Maps','Sagt Staus voraus und berechnet Route und Ankunftszeit.','يتوقع الزحام ويحسب الطريق ووقت الوصول.','Maps wertet Live-Daten und frühere Fahrten aus, sagt die Verkehrslage voraus und zeigt dir die beste Route.','خرائط جوجل تحلّل بيانات حيّة ورحلات سابقة، وتتوقع حالة المرور وتعرض لك أفضل طريق.'],
+['play',285,'YouTube und Netflix','Empfehlen Videos und Serien nach deinem Geschmack.','يقترحان فيديوهات ومسلسلات حسب ذوقك.','Die Empfehlungssysteme lernen aus dem, was du ansiehst, überspringst oder bewertest, und zeigen dir passende Inhalte.','أنظمة التوصية تتعلم مما تشاهده وتتخطاه وتقيّمه، ثم تعرض لك محتوى مناسبًا.'],
+['globe',215,'Google Übersetzer','Übersetzt Text, Sprache und Kamerabilder.','يترجم النصوص والكلام وصور الكاميرا.','Neuronale Netze übersetzen ganze Sätze im Zusammenhang. Mit der Kamera liest die App Schilder und übersetzt sie sofort.','الشبكات العصبية تترجم الجمل كاملة بحسب السياق، وبالكاميرا يقرأ التطبيق اللافتات ويترجمها فورًا.'],
+['photo',38,'Google Fotos','Erkennt Gesichter, Orte und Dinge für die Suche.','يتعرف على الوجوه والأماكن والأشياء للبحث.','Du kannst nach Begriffen wie Strand oder Katze suchen, und die KI findet passende Bilder, ohne dass du sie beschriften musst.','يمكنك البحث بكلمات مثل شاطئ أو قطة، فيجد الذكاء الاصطناعي الصور المناسبة دون أن تكتب لها وصفًا.'],
+['note',165,'Spotify','Stellt Playlists nach deinem Hörverhalten zusammen.','يجهّز قوائم تشغيل حسب ما تسمعه.','Spotify vergleicht, was du hörst, mit dem Geschmack vieler anderer Nutzer und empfiehlt neue Songs.','سبوتيفاي يقارن ما تسمعه بذوق مستخدمين كثيرين ويقترح أغاني جديدة.'],
+['mic',190,'Siri und Google Assistant','Verstehen deine Sprache und führen Befehle aus.','يفهمان كلامك وينفّذان أوامرك.','Die Assistenten wandeln Sprache in Text um, verstehen deine Absicht und lösen Aufgaben wie Wecker, Wetter oder Anrufe.','المساعدان يحوّلان الكلام إلى نص ويفهمان قصدك وينفّذان مهام مثل المنبّه والطقس والمكالمات.'],
+['shield',100,'Bank-Apps','Erkennen ungewöhnliche Zahlungen und warnen vor Betrug.','تكتشف المعاملات غير المعتادة وتحذّر من الاحتيال.','Die KI kennt dein normales Zahlungsverhalten. Passt eine Zahlung nicht ins Muster, wird sie geprüft oder gestoppt.','الذكاء الاصطناعي يعرف نمط إنفاقك المعتاد، وإذا لم تتوافق معاملة مع النمط فإنها تُراجَع أو تُوقَف.']];
+$('#apps').innerHTML=AP.map(function(a,k){return '<div class="app" data-a="'+k+'"><div class="api" style="background:linear-gradient(135deg,hsl('+a[1]+',80%,55%),hsl('+(a[1]+35)+',80%,42%))"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+IC[a[0]]+'</svg></div><div><h3>'+a[2]+'</h3><p>'+a[3]+'<small class="ar" dir="rtl" lang="ar">'+a[4]+'</small></p></div></div>'}).join('');
+$('#apps').onclick=function(e){var c=e.target.closest('.app');if(!c)return;var a=AP[+c.dataset.a];say(a[2]+': '+a[5],a[2]+': '+a[6]);if(a[0]=='mail')$('#gm').scrollIntoView({behavior:'smooth'})};
+var GM=[{s:'Gewinn!!! Jetzt klicken und Preis abholen',sa:'ربحت! اضغط الآن لاستلام الجائزة',t:'🚫 Spam',d:'Verdächtige Wörter und ein unbekannter Absender: Gmail verschiebt die Mail in den Spam-Ordner.',a:'كلمات مشبوهة ومرسل غير معروف: جيميل ينقل الرسالة إلى مجلد السبام.',r:[]},{s:'Meeting morgen um 10 Uhr',sa:'اجتماع غدًا الساعة 10',t:'⭐ Wichtig',d:'Ein Termin von einem bekannten Kontakt: Gmail zeigt die Mail im Posteingang und schlägt Antworten vor.',a:'موعد من جهة اتصال معروفة: جيميل يعرضها في الوارد ويقترح ردودًا.',r:['Ja, passt!','Leider nicht.','Ich melde mich.']},{s:'50 % Rabatt nur heute!',sa:'خصم 50٪ اليوم فقط!',t:'🏷️ Werbung',d:'Eine Werbe-Mail von einem Shop: Gmail sortiert sie in den Tab Werbung, damit dein Posteingang übersichtlich bleibt.',a:'رسالة إعلانية من متجر: جيميل يضعها في تبويب الإعلانات ليبقى بريدك مرتبًا.',r:[]}];
+$('#mrows').innerHTML=GM.map(function(m,k){return '<button class="mrow" data-m="'+k+'"><span>✉️ '+m.s+'<small class="ar" dir="rtl" lang="ar">'+m.sa+'</small></span></button>'}).join('');
+$('#mrows').onclick=function(e){var b=e.target.closest('.mrow');if(!b)return;document.querySelectorAll('.mrow').forEach(function(x){x.classList.toggle('on',x==b)});var m=GM[+b.dataset.m];$('#mres').innerHTML='<span class="tg">'+m.t+'</span><div>'+m.d+'<small class="ar" dir="rtl" lang="ar">'+m.a+'</small></div>'+m.r.map(function(r){return '<button class="chip">'+r+'</button>'}).join('');say(m.d,m.a)};
+var SCL=['Sehr geehrte Damen und Herren,','Vielen Dank für Ihre Nachricht.','Mit freundlichen Grüßen','Ich melde mich morgen bei Ihnen.'];
+function esc(x){return x.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+$('#sc').oninput=function(){var v=this.value,s=SCL.filter(function(x){return v.length>2&&x.toLowerCase().indexOf(v.toLowerCase())==0&&x.length>v.length})[0];this.dataset.s=s||'';$('#sg').innerHTML=s?esc(v)+'<span class="gh">'+esc(s.slice(v.length))+'</span> <small style="color:var(--ac2)">Tab ➜</small>':''};
+function acc(){var t=$('#sc');if(t.dataset.s){t.value=t.dataset.s;t.dataset.s='';$('#sg').textContent=''}}
+$('#sc').onkeydown=function(e){if(e.key=='Tab'&&this.dataset.s){e.preventDefault();acc()}};
+$('#sg').onclick=acc;
+apply();
+setTimeout(function(){$('#ld').style.display='none'},3500);
+setTimeout(function(){say(SAY.hi[0],SAY.hi[1])},3000);
+</script>
+</body>
+</html>
